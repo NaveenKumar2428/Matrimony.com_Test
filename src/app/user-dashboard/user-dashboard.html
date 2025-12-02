@@ -1,0 +1,23 @@
+<div class="dashboard">
+    <h1>User Dashboard</h1>
+    @if (loading()) {
+    <div class="info">Loading data... (waiting for REST &amp; GraphQL)</div>
+    } @else {
+    @for (user of userList(); track user.id) {
+    <div class="user-grid">
+        <div class="user-card">
+            <div class="user-card__header">
+                <div class="name">{{ user.name }}</div>
+                <div class="source">{{ user.source }}</div>
+            </div>
+            <div class="user-card__body">
+                <div>ID: {{ user.id }}</div>
+                <div class="email">Email: {{ user.email }}</div>
+            </div>
+        </div>
+    </div>
+    } @empty {
+    <div class="info">No users found</div>
+    }
+    }
+</div>
