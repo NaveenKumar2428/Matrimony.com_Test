@@ -1,59 +1,54 @@
-# UserDashboard
+                               
+# Angular User Dashboard — System Test
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.6.
+## Overview
 
-## Development server
+Small Angular v17+ standalone application demonstrating:
 
-To start a local development server, run:
+* Standalone API (`bootstrapApplication`)
+* Signals + RxJS for state management
+* Combined API calls with `forkJoin`
+* Angular v17 control flow syntax (`@if`, `@for`, `@empty`) with required `track`
+* Responsive CSS Grid layout implemented in SCSS (3 columns on desktop, 1 column on mobile)
 
-```bash
-ng serve
-```
+## Run instructions
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+1. Ensure you have Node.js (>=18 recommended) and the Angular CLI (v17) installed:
 
-## Code scaffolding
+   ```bash
+   npm install -g @angular/cli@^17
+   ```
+2. Install dependencies:
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+   ```bash
+   npm install
+   ```
+3. Run the app (development):
 
-```bash
-ng generate component component-name
-```
+   ```bash
+   npm start
+   ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+   This runs `ng serve` and opens `http://localhost:4200/`.
 
-```bash
-ng generate --help
-```
+## Where CSS Grid responsiveness is implemented
 
-## Building
+The CSS Grid layout for the user cards is implemented in:
 
-To build the project run:
+* `src/app/user-dashboard.component.scss`
 
-```bash
-ng build
-```
+  * Desktop: `grid-template-columns: repeat(3, 1fr);`
+  * Mobile breakpoint: `@media (max-width: 600px) { grid-template-columns: 1fr; }`
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Signals and RxJS usage (brief)
 
-## Running unit tests
+* `userList` is an Angular `signal<User[]>` that stores the current list of users. It is only updated once both mock API calls complete, ensuring a single update point.
+* `loading` is a `signal<boolean>` that starts as `true`. While `loading()` is `true`, the template shows a `Loading data...` message using the Angular v17 `@if` syntax.
+* `UserService` exposes two methods returning `Observable<User[]>`: `fetchRestUsers()` and `fetchGraphQLUsers()`. Each uses `of(mockUsers).pipe(delay(...))` to simulate network latency.
+* The component uses `forkJoin([rest$, gql$])` to run both Observables in parallel and wait for both to complete. On success, `userList.set(combinedUsers)` is called and `loading.set(false)` — this ensures Signals and RxJS work together: RxJS handles async operations; Signals hold the reactive local state that templates read from.
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## Files of interest
 
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+* `src/app/user.ts` — `User` interface (`id`, `name`, optional `email`, `source: 'REST'|'GraphQL'`)
+* `src/app/user.service.ts` — Mock API methods returning `Observable<User[]>` with delays
+* `src/app/user-dashboard.component.ts` — Standalone component, Signals, `forkJoin`, template using `@if`, `@for`, `@empty`
